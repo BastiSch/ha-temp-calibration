@@ -104,7 +104,7 @@ per-position result is in `offsets.csv`.
 |---|---|
 | `offsets.csv` | `offset` (rounded to `--step`, to configure), `delta`, `current_offset`, `new_offset`, `identifiable`, `n_equations` |
 | `segments.csv` | one row per equation: window, point count, mean / median / trimmed mean / sd, residual |
-| `plot.png` | 1: TempPro (black), all HA entities (gray), used entities highlighted per segment; 2: difference `y(t)` and corrected residual; 3: delta per position |
+| `plot.png` | 1: TempPro (black), all HA entities (gray), used entities highlighted per segment; 2: difference `y(t)` and corrected residual; 3: delta per position, one bar under each segment |
 
 `identifiable = False` means the measurements cannot separate this position from others (e.g. it only appears in a
 combination that was never measured with a known partner); its value is then a minimum-norm guess.

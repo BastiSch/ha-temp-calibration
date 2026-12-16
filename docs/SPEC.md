@@ -85,7 +85,9 @@ are ignored for computation (plot only).
      the segment color within the segment window. x-limits = timeline span ± 2 h.
   2. Difference (shares x with 1): per equation `y(t)` in segment color plus a horizontal line at its trimmed mean,
      and the corrected residual `y(t) + Σ w_q·delta_q` dotted (should be ~0 / ~shift).
-  3. Bar chart of `delta` per position, value annotated, hatched if not identifiable.
+  3. Bar chart of `delta` per position on the shared time axis: one bar per segment spanning the segment (same color,
+     timeline order), labeled with position and value, hatched if not identifiable. Positions without a segment in
+     this run (only from `--offsets`) are not drawn.
 - Console: summary table of offsets.csv.
 - `--show`: open interactive matplotlib window (zoom/pan) after saving.
 

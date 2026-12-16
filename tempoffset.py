@@ -26,7 +26,6 @@ NO_SEGMENT = {"start", "-"}
 LOCAL_FMT = "%d.%m.%Y %H:%M"
 REF_COLOR = "black"
 HA_COLOR = "0.8"
-NO_SEGMENT_COLOR = "0.6"
 SEG_COLORS = [f"C{i}" for i in range(10)]  # matplotlib default cycle (tab10)
 BASE_SIZE = (16, 12)
 LEGEND_IN = 4
@@ -333,7 +332,7 @@ def plot(
     gs = fig.add_gridspec(3, 1, height_ratios=[3, 2, 1.4])
     ax_t = fig.add_subplot(gs[0])
     ax_d = fig.add_subplot(gs[1], sharex=ax_t)
-    ax_b = fig.add_subplot(gs[2])
+    ax_b = fig.add_subplot(gs[2], sharex=ax_t)
 
     label = "HA entities (all)"
     for s in ha.values():
@@ -343,19 +342,22 @@ def plot(
             label = None
     r = ref[(ref.index >= lo) & (ref.index <= hi)]
     ax_t.plot(r.index, r, color=REF_COLOR, lw=1.4, label="TempPro", zorder=5)
-    position_color: dict[str, str] = {}
+    delta = _deltas(result)
+    identifiable = dict(zip(result["position"], result["identifiable"], strict=True))
     rows = zip(segments["position"], segments["start"], segments["end"], strict=True)
     for seg_id, (position, start, end) in enumerate(rows, start=1):
         color = SEG_COLORS[(seg_id - 1) % len(SEG_COLORS)]
-        position_color.setdefault(position, color)
-        for ax in (ax_t, ax_d):
+        for ax in (ax_t, ax_d, ax_b):
             ax.axvspan(start, end, color=color, alpha=0.1)
         mid, trans = start + (end - start) / 2, ax_t.get_xaxis_transform()
         ax_t.text(mid, 0.98, position, transform=trans, color=color, **SEG_LABEL)
         entities = "\n".join(eq.entity.removeprefix("sensor.") for eq in equations if eq.segment == seg_id)
         ax_t.text(mid, 0.93, entities or "(no equation)", transform=trans, color=color, **ENTITY_LABEL)
+        if position in delta:  # bar spans the segment so it lines up with the panels above
+            hatch = "" if identifiable[position] else "//"
+            bar = ax_b.bar(start, delta[position], end - start, align="edge", color=color, hatch=hatch, edgecolor="0.2")
+            ax_b.bar_label(bar, labels=[f"{position}\n{delta[position]:+.2f} K"], padding=2, fontsize=9)
 
-    delta = _deltas(result)
     for eq in equations:
         color = SEG_COLORS[(eq.segment - 1) % len(SEG_COLORS)]
         name = f"{eq.entity.removeprefix('sensor.')} [{eq.position}]"
@@ -371,19 +373,16 @@ def plot(
     ax_t.set(ylabel="Temperature [°C]", title="HA entities vs. TempPro reference", xlim=(lo, hi))
     ax_d.set(ylabel="Difference HA − ref [K]", title="Per-equation difference y(t)")
     locator = mdates.AutoDateLocator(tz=tz)
-    ax_d.xaxis.set_major_locator(locator)
-    ax_d.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator, tz=tz))
-    ax_t.tick_params(labelbottom=False)
+    ax_b.xaxis.set_major_locator(locator)
+    ax_b.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator, tz=tz))
     for ax in (ax_t, ax_d):
+        ax.tick_params(labelbottom=False)
         ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=8)
+    for ax in (ax_t, ax_d, ax_b):
         ax.grid(alpha=0.3)
 
-    bar_colors = [position_color.get(p, NO_SEGMENT_COLOR) for p in result["position"]]
-    hatch = ["" if ok else "//" for ok in result["identifiable"]]
-    bars = ax_b.bar(result["position"], result["delta"], color=bar_colors, hatch=hatch, edgecolor="0.2")
-    ax_b.bar_label(bars, labels=[f"{d:+.2f} K" for d in result["delta"]], padding=2)
     ax_b.axhline(0, color="0.4", lw=0.8)
-    ax_b.margins(y=0.3)
+    ax_b.margins(y=0.45)
     ax_b.set(ylabel="delta [K]", title="Offset change per position (hatched = not identifiable)")
     fig.savefig(path, dpi=dpi)
     if show:
