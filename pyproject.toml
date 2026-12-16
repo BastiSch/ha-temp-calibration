@@ -1,0 +1,19 @@
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tempoffset"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["SIM905"]  # allow compact "a b c".split() column lists
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

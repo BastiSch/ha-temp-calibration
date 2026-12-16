@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# example data keeps its exact bytes (per-line BOMs like the real exports)
+examples/data/** -text
+*.png binary

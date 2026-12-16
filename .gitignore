@@ -1,0 +1,11 @@
+# real measurement data stays local (see README "Your own data")
+/data/
+/out/
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/

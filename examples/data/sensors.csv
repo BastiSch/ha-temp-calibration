@@ -1,0 +1,14 @@
+# entity_id,component,weight - one line per component; component = position (as in Assignment.csv) or entity_id
+# weights are relative (normalized per entity). Entities not listed here are only plotted.
+entity_id,component,weight
+sensor.room_a,Room A,1
+sensor.room_b_north,Room B north,1
+# room_b = mean of both room B sensors (flat notation; writing sensor.room_b_north instead of Room B north is equal)
+sensor.room_b,Room B north,1
+sensor.room_b,Room B south,1
+# zone C: nested chain C1 -> zone_c1; zone_c1 & C2 -> zone_c12; zone_c12 & C3 -> zone_c
+sensor.zone_c1,Zone C1,1
+sensor.zone_c12,sensor.zone_c1,1
+sensor.zone_c12,Zone C2,1
+sensor.zone_c,sensor.zone_c12,1
+sensor.zone_c,Zone C3,1

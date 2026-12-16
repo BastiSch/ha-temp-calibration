@@ -1,0 +1,3 @@
+pandas
+numpy
+matplotlib  # optional: only for plot.png (--no-plot skips it)
